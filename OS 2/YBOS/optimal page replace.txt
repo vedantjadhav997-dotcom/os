@@ -1,0 +1,70 @@
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+
+void print_frame(char frame[],int end){
+    for(int i=0;i<end;i++){
+        printf("%c",frame[i]);
+    }
+}
+void optimal(char string[],int frameSize,int count){
+ int fault=0;
+ char frame[frameSize];
+ int current_frame_size=0;
+printf("\npage\tframe\tpage fault\n");
+printf("==============================\n");
+ for(int i=0;i<count;i++){
+    int found=0;
+    char current_page=string[i];
+    for(int j=0;j<current_frame_size;j++){
+        if(frame[j]==string[i]){
+            found=1;
+            break;
+        }
+    }
+    if(!found){
+        fault++;
+        if(current_frame_size<frameSize){
+            frame[current_frame_size++]=current_page;
+        }
+        else{
+            int replace=-1;
+            int furthest=i;
+            for(int j=0;j<current_frame_size;j++){
+                int future_index=0;
+                for(future_index=i+1;future_index<count;future_index++){
+                    if(frame[j]==string[future_index]){
+                        break;
+                    }
+                }
+                if(future_index==count){
+                    replace=j;
+                    break;
+                }
+                if(future_index>furthest){
+                    furthest=future_index;
+                    replace=j;
+                }
+            }
+            if(replace!=-1){
+                frame[replace]=current_page;
+            }
+        }
+        printf("%c\t",current_page);
+        print_frame(frame,current_frame_size);
+        printf("\tY\n");
+    }
+    else{
+        printf("%c\t",current_page);
+        print_frame(frame,current_frame_size);
+        printf("\tN\n");
+    }
+    }
+    printf("The total Page fault is: %d",fault);
+ }
+int main(){
+  char pages[] = {'7', '0', '1', '2', '0', '3', '0', '4', '2', '3', '0', '3'};
+  int n=sizeof(pages)/sizeof(pages[0]);
+  int frameSize=3;
+  optimal(pages,frameSize,n);
+}

@@ -1,0 +1,114 @@
+//Round Robin
+
+#include <stdio.h>
+
+#define MAX_PROCESSES 100
+
+struct Process {
+    int id;
+    int burst_time;
+    int arrival_time;
+    int remaining_time;
+    int waiting_time;
+    int turnaround_time;
+};
+
+void round_robin(struct Process processes[], int n, int quantum) {
+    int currentTime = 0, completedProcesses = 0;
+    float totalWT = 0, totalTT = 0;
+
+    while (completedProcesses < n) {
+        int doneInThisCycle = 0;
+
+        for (int i = 0; i < n; i++) {
+            if (processes[i].arrival_time <= currentTime && processes[i].remaining_time > 0) {
+                doneInThisCycle = 1;
+
+                if (processes[i].remaining_time > quantum) {
+                    currentTime += quantum;
+                    processes[i].remaining_time -= quantum;
+                } else {
+                    currentTime += processes[i].remaining_time;
+                    processes[i].waiting_time = currentTime - processes[i].arrival_time - processes[i].burst_time;
+                    processes[i].turnaround_time = processes[i].waiting_time + processes[i].burst_time;
+                    totalWT += processes[i].waiting_time;
+                    totalTT += processes[i].turnaround_time;
+                    processes[i].remaining_time = 0;
+                    completedProcesses++;
+                }
+            }
+        }
+
+        if (!doneInThisCycle) {
+            currentTime++;
+        }
+    }
+
+    // Calculate average waiting time and turnaround time
+    float avg_waiting_time = totalWT / n;
+    float avg_turnaround_time = totalTT / n;
+
+    // Print process details
+    printf("\nP     AT     BT     WT     TT\n");
+    for (int i = 0; i < n; i++) {
+        printf("P%d     %d      %d      %d      %d\n", processes[i].id, processes[i].arrival_time,
+               processes[i].burst_time, processes[i].waiting_time, processes[i].turnaround_time);
+    }
+
+    // Print average waiting time and turnaround time
+    printf("Average Waiting Time = %f\n", avg_waiting_time);
+    printf("Average Turnaround Time = %f\n", avg_turnaround_time);
+}
+
+int main() {
+    struct Process processes[MAX_PROCESSES];
+    int n, quantum;
+
+    // Input the number of processes
+    printf("Enter the number of processes: ");
+    scanf("%d", &n);
+
+    // Input burst time and arrival time
+    printf("Enter the burst times and arrival times:\n");
+    for (int i = 0; i < n; i++) {
+        processes[i].id = i + 1; // Process ID
+        printf("P%d Burst Time: ", i + 1);
+        scanf("%d", &processes[i].burst_time); // Burst time
+        printf("P%d Arrival Time: ", i + 1);
+        scanf("%d", &processes[i].arrival_time); // Arrival time
+        processes[i].remaining_time = processes[i].burst_time; // Initialize remaining time
+        processes[i].waiting_time = 0; // Initialize waiting time
+        processes[i].turnaround_time = 0; // Initialize turnaround time
+    }
+
+    // Input time quantum
+    printf("Enter time quantum: ");
+    scanf("%d", &quantum);
+
+    round_robin(processes, n, quantum);
+
+    return 0;
+}
+
+
+
+
+/*
+ Output:
+
+Enter the number of processes: 4
+Enter the burst times and arrival times:
+P1 Burst Time: 3
+P1 Arrival Time: 
+
+
+4
+P2 Burst Time: 3
+P2 Arrival Time: 5
+P3 Burst Time: 6
+P3 Arrival Time: 0
+P4 Burst Time: 2
+P4 Arrival Time: 1
+Enter time quantum: 2
+
+*/

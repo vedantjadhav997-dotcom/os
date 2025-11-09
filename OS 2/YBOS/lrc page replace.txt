@@ -1,0 +1,60 @@
+#include <string.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+
+void print_frame(char frame[],int n){
+    for(int i=0;i<n;i++){
+        printf("%c",frame[i]);
+    }
+}
+void lru(char pages[],int frameSize,int count){
+    int current_frame_size=0,fault=0;
+    char frame[frameSize];
+    int recent[frameSize];
+    printf("\npages\tframes\tpage fault\n");
+    printf("==============================\n");
+    for(int i=0;i<count;i++){
+        int found=0;
+        char current_page=pages[i];
+        for(int j=0;j<current_frame_size;j++){
+            if(frame[j]==current_page){
+                found=1;
+                recent[j]=i;
+                break;
+            }
+        }
+        if(!found){
+            fault++;
+            if(current_frame_size<frameSize){
+                frame[current_frame_size]=current_page;
+                recent[current_frame_size++]=i;
+            }
+            else{
+                int min=0;
+                for(int j=1;j<current_frame_size;j++){
+                    if(recent[j]<recent[min]){
+                        min=j;
+                    }
+                }
+                frame[min]=current_page;
+                recent[min]=i;
+            }
+            printf("%c\t",current_page);
+            print_frame(frame,current_frame_size);
+            printf("\tY\n");
+        }
+        else{
+            printf("%c\t",current_page);
+            print_frame(frame,current_frame_size);
+            printf("\tN\n");           
+        }
+    }
+    printf("the total page fault is :%d\n",fault);
+}
+int main(){
+  char pages[] = {'7', '0', '1', '2', '0', '3', '0', '4', '2', '3', '0', '3'};
+  int n=sizeof(pages)/sizeof(pages[0]);
+  int frameSize=3;
+  lru(pages,frameSize,n);
+}

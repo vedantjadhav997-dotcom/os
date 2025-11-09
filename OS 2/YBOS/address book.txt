@@ -1,0 +1,271 @@
+//address book
+
+#!/bin/bash
+
+create()
+{
+if [ -e addressbook.txt ]; 
+then
+echo -e "ADDRESSBOOK ALREADY EXISTS!! \n" 
+else
+touch addressbook.txt  
+echo -e "NEW ADDRESSBOOK CREATED SUCCESSFULLY!!!!! \n"
+fi
+}
+
+
+insert()
+{
+
+echo -e "ENTER THE FIRST NAME:- \n" 
+read fname
+echo -e "ENTER THE LAST NAME:- \n"
+read lname
+echo -e "ENTER THE EMAIL-ID:- \n"
+read email
+echo -e "ENTER THE MOBILE NUMBER:- \n"
+read mno
+echo -e "ENTER THE ADDRESS:- \n"
+read addr
+
+echo "$fname $lname $email $mno $addr" >> addressbook.txt 
+echo -e "RECORD INSERTION SUCCESSFUL !! \n"
+}
+
+
+view()
+{
+if [ ! -s addressbook.txt ];  
+then 
+echo -e "THE ADDRESSBOOK IS EMPTY !!! \n"
+else
+sed -n 'p' addressbook.txt  
+
+fi
+}
+
+
+delete()
+{
+if [ ! -s addressbook.txt ];
+then
+echo -e "ADDRESSBOOK EMPTY !!! \n"
+else
+echo -e "ENTER THE FIRST NAME OR EMAIL-ID FOR DELETING RECORD:- \n"
+read fnem
+grep -n "$fnem" addressbook.txt
+
+echo -e "ENTER THE LINE NUMBER TO DELETE:- \n"
+read lineno
+
+for line in `grep -n "$fnem" addressbook.txt` 
+do
+
+number=`echo $line|cut -c1`
+
+if [ "$number" == "$lineno" ];
+then
+sed -i -e "${lineno}d" addressbook.txt 
+echo -e "RECORD DELETION SUCCESSFUL!!!! \n"
+fi
+
+done
+fi
+
+}
+
+
+
+
+modify()
+{
+if [ ! -s addressbook.txt ];
+then
+echo -e "ADDRESSBOOK EMPTY !!! \n"
+else
+echo -e "Enter the Name(FIRST NAME/LAST NAME) of the Person to be Modify:- \N"
+read name
+grep -n "$name" addressbook.txt
+
+echo -e "enter the  line number of the record TO be modify:- \n"
+read lineno
+
+for line in `grep -n "$name" addressbook.txt`
+do
+number=`echo "$line"|cut -c1`
+if [ "$number" == "$lineno" ]
+then
+echo -e "ENTER THE MODIFICATION DETAILS:- \n"
+insert
+sed -i -e "${lineno}s/.*/$insert/" addressbook.txt 
+echo -e "MODIFICATION SUCCESSFUL !!! \n"
+fi
+
+done
+fi
+}
+
+ch=1;
+while [ $ch -lt 6 ]; # less than 
+do
+echo -e "1) CREATE ADDRESSBOOK \n"
+echo -e "2) VIEW ADDRESSBOOK \n"
+echo -e "3) INSERT RECORD IN ADDRESSBOOK \n"  
+echo -e "4) DELETE RECORD FROM ADDRESSBOOK \n"
+echo -e "5) MODIFY ADRESSBOOK \n"
+echo -e "6) EXIT"
+
+read -p "ENTER YOUR CHOICE:-" ch
+
+case $ch in 
+1)create;;
+2)view;;
+3)insert;;
+4)delete;;
+5)modify;;
+6)echo "ADDRESSBOOK EXITED!!"
+esac
+
+done
+
+
+
+
+
+INDEX
+
+
+#!/bin/bash
+
+		echo -e "           \nADDRESS BOOK\n"
+read -p  "Enter Filename : " fname
+
+touch $fname
+touch temp
+echo -e "\nid\tname\tmobile_no\tlocation\n" >> $fname
+ch=0
+n=0
+
+create()
+{
+		
+		
+		
+		echo -e "\nADDRESS BOOK\n"
+read -p  "Enter Filename : " fname
+echo -p "Adressbook is created!!"
+touch $fname
+touch temp
+echo -e "\nid\tname\tmobile_no\tlocation\n" >> $fname
+ch=0
+n=0
+
+		
+		
+}
+		
+
+
+view()
+{
+	cat  $fname
+}
+insert()
+{	
+	n=n+1
+	echo -e "\n"
+	read -p "Enter id : " id
+	read -p "Enter name : " name
+	read -p "Enter mobile number : " mno
+	read -p "Enter location : " loc
+	echo -e "$id\t$name\t$mno\t$loc " >> $fname
+}
+delete()
+{
+	echo -e "\n"
+	read -p "Enter Student ID to delete : " id
+	
+	if grep -w $id $fname
+	then
+		grep -wv $id $fname >>temp
+		rm $fname
+		mv temp $fname	
+	else
+		echo "record not found"
+		fi		
+}
+modify()
+{
+	echo -e "\n"
+	read -p "Enter Student ID to modify : " id
+	
+	if grep -w $id $fname
+	then
+		echo -e "\n"
+		read -p "Enter id : " new_id
+		read -p "Enter name : " new_name
+		read -p "Enter mobile number : " new_mno
+		read -p "Enter location : " new_loc
+		sed "/^$id/c$new_id\t$new_name\t$new_mno\t$new_loc" $fname > temp
+		mv temp $fname
+		echo -e "Record modified"
+					
+	else
+		echo "Record Not Found"
+	fi
+}
+search()
+{
+	echo -e "\n"
+	read -p "Enter Student id to search : " id
+	if grep -w $id $fname
+	then
+		echo -e "\nRecord found"
+	else
+		echo -e "\nrecord not found"
+	fi	
+}
+while [ $ch -lt 7 ]
+do
+	
+	echo -e "\n1) Create Address Book"
+	echo -e "2) View Address Book"
+	echo -e "3) Insert a Record"
+	echo -e "4) Delete a Record"
+	echo -e "5) Modify a Record"
+	echo -e "6) Search a Record"
+	echo -e "7) Exit\n"
+	read -p "Enter Your choice : " ch
+	
+	case $ch in 
+
+	1)
+		create
+		;;
+		
+ 	2)
+	        view
+	        ;;        
+
+
+	3) 
+		insert
+		;;
+
+	4)
+		delete
+		;;
+	5)
+		modify
+		;;
+
+	6)
+		search
+		;;
+
+	*)
+
+
+	esac
+
+done

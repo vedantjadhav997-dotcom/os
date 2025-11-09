@@ -1,0 +1,51 @@
+#include <string.h>
+#include <stdlib.h>
+#include <string.h>
+#include <stdio.h>
+void print_frame(char frame[],int n){
+    for(int i=0;i<n;i++){
+        printf("%c", frame[i]);
+    }
+}
+void fcfs(char pages[],int frameSize,int count){
+    int current_frame_size=0,fault=0,front=0;
+    char frame[frameSize];
+    printf("\nPages\tFrames\tPage Fault\n");
+    printf("=============================\n");
+    for(int i=0;i<count;i++){
+        int found=0;
+        char current_page=pages[i];
+        for(int j=0;j<current_frame_size;j++){
+            if(frame[j]==current_page){
+                found=1;
+                break;
+            }
+        }
+        if(!found){
+            fault++;
+            if(current_frame_size<frameSize){
+                frame[current_frame_size++]=current_page;
+            }
+            else{
+                frame[front]=current_page;
+                front=(front+1)%frameSize;
+            }
+            printf("%c\t",current_page);
+            print_frame(frame,current_frame_size);
+            printf("\tY\n");
+        }
+        else{
+            printf("%c\t",current_page);
+            print_frame(frame,current_frame_size);
+            printf("\tN\n");            
+        }
+    }
+    printf("\ntotal page fault is: %d\n",fault);
+    
+}
+int main(){
+  char pages[] = {'7', '0', '1', '2', '0', '3', '0', '4', '2', '3', '0', '3'};
+  int n=sizeof(pages)/sizeof(pages[0]);
+  int frameSize=3;
+  fcfs(pages,frameSize,n);
+}

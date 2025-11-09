@@ -1,0 +1,75 @@
+#include <stdio.h>
+#include <pthread.h>
+#include <stdlib.h>
+#include <unistd.h>
+#include <semaphore.h>
+
+#define BUFFER_SIZE 5
+
+int buffer[BUFFER_SIZE];
+int in = 0;   // index for producer
+int out = 0;  // index for consumer
+
+sem_t mutex;
+sem_t full;
+sem_t empty;
+
+void init_sem() {
+    sem_init(&mutex, 0, 1);
+    sem_init(&full, 0, 0);
+    sem_init(&empty, 0, BUFFER_SIZE);
+}
+
+void* producer(void* arg) {
+    while(1) {
+        int item = rand() % 100; // produce item
+        sem_wait(&empty);        // wait for empty slot
+        sem_wait(&mutex);        // enter critical section
+
+        // Add item to buffer
+        buffer[in] = item;
+        printf("Producer produced: %d at index %d\n", item, in);
+        in = (in + 1) % BUFFER_SIZE;
+
+        sem_post(&mutex);        // leave critical section
+        sem_post(&full);         // increase full count
+
+        sleep(1); // simulate time to produce
+    }
+}
+
+void* consumer(void* arg) {
+    while(1) {
+        sem_wait(&full);         // wait for at least one full slot
+        sem_wait(&mutex);        // enter critical section
+
+        // Remove item from buffer
+        int item = buffer[out];
+        printf("Consumer consumed: %d at index %d\n", item, out);
+        out = (out + 1) % BUFFER_SIZE;
+
+        sem_post(&mutex);        // leave critical section
+        sem_post(&empty);        // increase empty count
+
+        sleep(1); // simulate time to consume
+    }
+}
+
+int main() {
+    pthread_t prod_thread, cons_thread;
+
+    init_sem();
+
+    pthread_create(&prod_thread, NULL, producer, NULL);
+    pthread_create(&cons_thread, NULL, consumer, NULL);
+
+    pthread_join(prod_thread, NULL);
+    pthread_join(cons_thread, NULL);
+
+    // Cleanup (never reached in this infinite-loop example)
+    sem_destroy(&mutex);
+    sem_destroy(&full);
+    sem_destroy(&empty);
+
+    return 0;
+}

@@ -1,0 +1,127 @@
+//EXECV SYStem call
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/types.h>
+#include <unistd.h>
+#include <sys/wait.h>
+
+void bubbleSort(int arr[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - i - 1; j++) {
+            if (arr[j] > arr[j + 1]) {
+                int temp = arr[j];
+                arr[j] = arr[j + 1];
+                arr[j + 1] = temp;
+            }
+        }
+    }
+    printf("Sorted array :\n");
+    for (int k = 0; k < n; k++) {
+        printf("%d ", arr[k]);
+    }
+}
+
+int main() {
+    int ar[100], n;
+    printf("Enter the size of the array: ");
+    scanf("%d", &n);
+    
+    for (int i = 0; i < n; i++) {
+        printf("Enter element No. %d: ", i + 1);
+        scanf("%d", &ar[i]);
+    }
+
+    printf("Array before sorting:\n");
+    for (int i = 0; i < n; i++) {
+        printf("%d ", ar[i]);
+    }
+    printf("\n");
+
+    bubbleSort(ar, n);
+    printf("\n");
+
+    printf("Parent's Process ID: %d\n", getpid());
+    printf("Creating Child...\n");
+
+    pid_t child = fork();
+    if (child < 0) {
+        perror("fork failed");
+        return 1;
+    }
+
+    if (child == 0) {
+        
+        char *arrChar[n + 2];
+        arrChar[0] = "./child"; 
+
+        for (int i = 0; i < n; i++) {
+            arrChar[i + 1] = malloc(12 * sizeof(char)); 
+            snprintf(arrChar[i + 1], 12, "%d", ar[i]);
+        }
+        arrChar[n + 1] = NULL;
+
+        execv("./child", arrChar);
+
+        perror("execv failed");
+        for (int i = 0; i < n; i++) {
+            free(arrChar[i + 1]);
+        }
+        exit(1);
+    } else {
+       
+        wait(NULL);
+        printf("Parent is exiting.\n");
+    }
+
+    return 0;
+}
+
+
+
+
+/*output:
+
+Enter the size of the array: 5
+Enter element No. 1: 5
+Enter element No. 2: 10
+Enter element No. 3: 25
+Enter element No. 4: 15
+Enter element No. 5: 20
+Array before sorting:
+5 10 25 15 20 
+Sorted array :
+5 10 15 20 25 
+Parent's Process ID: 3975
+Creating Child...
+execv failed: No such file or directory
+Parent is exiting.
+
+
+*/
+
+
+
+
+/*  this is second code of  child.c
+
+#include <stdio.h>
+#include <stdlib.h>
+
+int main(int argc, char *argv[]) {
+    if (argc < 2) {
+        fprintf(stderr, "No arguments provided.\n");
+        return 1;
+    }
+
+    printf("Reversed array :\n");
+    for (int i = argc - 1; i > 0; i--) {
+        printf("%d ", atoi(argv[i]));
+    }
+    printf("\n");
+
+    return 0;
+}
+
+
+*/
